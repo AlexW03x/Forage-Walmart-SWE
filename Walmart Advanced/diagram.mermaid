@@ -1,0 +1,83 @@
+classDiagram
+    direction LR
+
+    class DataProcessor {
+        - currentProcessingStrategy: ProcessingStrategy
+        - currentDatabaseHandler: DatabaseHandler
+        + configure(mode: ModeIdentifier, db: DatabaseIdentifier)
+        + process(data: Datapoint)
+    }
+
+    class Datapoint {
+        <<Data>>
+    }
+
+    class ModeIdentifier {
+        <<enumeration>>
+        DUMP
+        PASSTHROUGH
+        VALIDATE
+    }
+
+    class DatabaseIdentifier {
+        <<enumeration>>
+        POSTGRES
+        REDIS
+        ELASTIC
+    }
+
+    class ProcessingStrategy {
+        <<interface>>
+        +process(data: Datapoint, handler: DatabaseHandler)
+    }
+
+    class DumpStrategy {
+        +process(data: Datapoint, handler: DatabaseHandler)
+    }
+    class PassthroughStrategy {
+        +process(data: Datapoint, handler: DatabaseHandler)
+    }
+    class ValidateStrategy {
+        +process(data: Datapoint, handler: DatabaseHandler)
+    }
+
+    class DatabaseHandler {
+        <<interface>>
+        +connect()
+        +insert(data: Datapoint)
+        +validate(data: Datapoint)
+    }
+
+    class PostgresHandler {
+        +connect()
+        +insert(data: Datapoint)
+        +validate(data: Datapoint)
+    }
+    class RedisHandler {
+        +connect()
+        +insert(data: Datapoint)
+        +validate(data: Datapoint)
+    }
+    class ElasticHandler {
+        +connect()
+        +insert(data: Datapoint)
+        +validate(data: Datapoint)
+    }
+
+    DataProcessor o-- "1" ProcessingStrategy : uses
+    DataProcessor o-- "1" DatabaseHandler : uses
+    DataProcessor ..> ModeIdentifier : uses
+    DataProcessor ..> DatabaseIdentifier : uses
+    DataProcessor ..> Datapoint : uses
+
+    ProcessingStrategy <|.. DumpStrategy : implements
+    ProcessingStrategy <|.. PassthroughStrategy : implements
+    ProcessingStrategy <|.. ValidateStrategy : implements
+    
+    PassthroughStrategy ..> DatabaseHandler : uses
+    ValidateStrategy ..> DatabaseHandler : uses
+
+    DatabaseHandler <|.. PostgresHandler : implements
+    DatabaseHandler <|.. RedisHandler : implements
+    DatabaseHandler <|.. ElasticHandler : implements
+

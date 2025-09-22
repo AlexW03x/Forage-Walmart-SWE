@@ -1,0 +1,75 @@
+erDiagram
+    MANUFACTURERS {
+        int manufacturer_id PK "Manufacturer ID"
+        varchar name "Name"
+    }
+
+    PRODUCTS {
+        int product_id PK "Product ID"
+        varchar name "Name"
+        int manufacturer_id FK "Manufacturer ID"
+        varchar product_type "Type (Food, Toy, Apparel)"
+        float weight "Nullable: Food Weight"
+        varchar flavor "Nullable: Food Flavor"
+        varchar health_condition "Nullable: Food Health Condition"
+        varchar material "Nullable: Toy Material"
+        varchar durability "Nullable: Toy Durability"
+        varchar color "Nullable: Apparel Color"
+        varchar size "Nullable: Apparel Size"
+        text care_instructions "Nullable: Apparel Care Instructions"
+    }
+
+    ANIMALS {
+        int animal_id PK "Animal ID"
+        varchar name "Name (e.g., Dog, Cat)"
+    }
+
+    CUSTOMERS {
+        int customer_id PK "Customer ID"
+        varchar name "Name"
+        varchar email "Email Address (Unique)"
+    }
+
+    TRANSACTIONS {
+        int transaction_id PK "Transaction ID"
+        int customer_id FK "Customer ID"
+        datetime transaction_date "Date of Transaction"
+    }
+
+    LOCATIONS {
+        int location_id PK "Location ID"
+        varchar name "Name"
+        varchar zip_code "Zip Code"
+    }
+
+    SHIPMENTS {
+        int shipment_id PK "Shipment ID"
+        int origin_location_id FK "Origin Location ID"
+        int destination_location_id FK "Destination Location ID"
+    }
+
+    PRODUCT_ANIMALS {
+        int product_id FK "Product ID"
+        int animal_id FK "Animal ID"
+    }
+
+    TRANSACTION_PRODUCTS {
+        int transaction_id FK "Transaction ID"
+        int product_id FK "Product ID"
+        int quantity "Quantity of product in transaction"
+    }
+
+    SHIPMENT_PRODUCTS {
+        int shipment_id FK "Shipment ID"
+        int product_id FK "Product ID"
+        int quantity "Quantity of product in shipment"
+    }
+
+    MANUFACTURERS ||--o{ PRODUCTS : "produces"
+    CUSTOMERS ||--o{ TRANSACTIONS : "makes"
+    LOCATIONS ||--o{ SHIPMENTS : "is origin of"
+    LOCATIONS ||--o{ SHIPMENTS : "is destination of"
+    
+    PRODUCTS }o--o{ ANIMALS : "is for"
+    TRANSACTIONS }o--o{ PRODUCTS : "contains" 
+    SHIPMENTS }o--o{ PRODUCTS : "contains"
